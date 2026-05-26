@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int           @id @default(autoincrement())
+  email     String        @unique
+  password  String
+  name      String?
+  team      String?
+  role      String        @default("user")
+  createdAt DateTime      @default(now())
+  bookings  Booking[]
+  logs      ActivityLog[]
+  notifications Notification[]
+}
+
+model Room {
+  id               Int       @id @default(autoincrement())
+  name             String
+  floor            String
+  capacity         Int
+  status           String    @default("available")
+  amenities        String[]
+  color            String    @default("blue")
+  requiresApproval Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  bookings         Booking[]
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  roomId    Int
+  date      String
+  startTime String
+  endTime   String
+  purpose   String
+  attendees Int      @default(1)
+  status    String   @default("upcoming")
+  reference String   @default("")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  room      Room     @relation(fields: [roomId], references: [id])
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  message   String
+  type      String   @default("info")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
